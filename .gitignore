@@ -1,9 +1,3 @@
-# Environment files
-.env
-.env.local
-backend/dev/.env
-backend/prod/.env
-frontend/.env
 
 # Python
 __pycache__/
