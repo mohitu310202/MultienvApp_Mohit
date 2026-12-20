@@ -1,0 +1,68 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: multienv-mongo
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - multienv-network
+
+  backend-dev:
+    build:
+      context: ./backend/dev
+      dockerfile: Dockerfile
+    container_name: multienv-backend-dev
+    ports:
+      - "${DEV_PORT:-3001}:3001"
+    environment:
+      - PORT=${DEV_PORT:-3001}
+      - MONGO_URI=${DEV_MONGO_URI:-mongodb://mongo:27017/tickets_dev}
+      - FLASK_ENV=development
+      - FLASK_DEBUG=1
+    volumes:
+      - ./backend/dev:/app
+    depends_on:
+      - mongo
+    networks:
+      - multienv-network
+
+  backend-prod:
+    build:
+      context: ./backend/prod
+      dockerfile: Dockerfile
+    container_name: multienv-backend-prod
+    ports:
+      - "${PROD_PORT:-3002}:3002"
+    environment:
+      - PORT=${PROD_PORT:-3002}
+      - MONGO_URI=${PROD_MONGO_URI:-mongodb://mongo:27017/tickets_prod}
+      - FLASK_ENV=production
+    depends_on:
+      - mongo
+    networks:
+      - multienv-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_DEV_API_URL: ${REACT_APP_DEV_API_URL:-http://localhost:3001}
+        REACT_APP_PROD_API_URL: ${REACT_APP_PROD_API_URL:-http://localhost:3002}
+    container_name: multienv-frontend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      - backend-dev
+      - backend-prod
+    networks:
+      - multienv-network
+
+volumes:
+  mongo_data:
+
+networks:
+  multienv-network:
+    driver: bridge

@@ -4,7 +4,9 @@ import "./Tickets.css";
 
 const Tickets = ({ env }) => {
   const [tasks, setTasks] = useState([]);
-  const apiUrl = env === "dev" ? "http://localhost:3001/api/tickets" : "http://localhost:3002/api/tickets";
+  const devApiBase = process.env.REACT_APP_DEV_API_URL || "http://localhost:3001";
+  const prodApiBase = process.env.REACT_APP_PROD_API_URL || "http://localhost:3002";
+  const apiUrl = env === "dev" ? `${devApiBase}/api/tickets` : `${prodApiBase}/api/tickets`;
   useEffect(() => {
     axios
       .get(apiUrl)
